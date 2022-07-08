@@ -76,6 +76,7 @@ import Web.Scotty
       scotty,
       text,
       ScottyM )
+import Database.HsPOS.Internal.Sqlite (monthlySales, yearlySales)
 
 -- Connection handlers
 
@@ -103,8 +104,18 @@ restHandle = do
 
 
 saleHandle :: ScottyM ()
-saleHandle = get "/sales/:date/:id/" $ do
-  id <- param "id"
-  date :: String <- param "date"
-  let a = Unsafe.unsafePerformIO (monthlySales "store.db" date id)
-  text $ T.pack $ show a
+saleHandle = do
+  get "/sales/:mm/:yy/:id/" $ do
+    id <- param "id"
+    mm :: String <- param "mm"
+    yy :: String <- param "yy"
+    let mmyy = mm <> "-" <> yy
+    let a = Unsafe.unsafePerformIO (monthlySales "store.db" mmyy id)
+    text $ T.pack $ show a
+  
+  get "/sales/:yy/id/" $ do
+    yy :: String <- param "yy"
+    id <- param "id"
+    let a = Unsafe.unsafePerformIO (yearlySales "store.db" yy id)
+    text $ T.pack $ show a
+
